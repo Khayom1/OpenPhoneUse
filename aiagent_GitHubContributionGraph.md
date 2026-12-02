@@ -25,3 +25,15 @@
 - **Work performed:** Added this shared agent identity, operating rules, and append-only handoff format. No application code or project configuration was changed as part of this setup.
 - **Commit:** The creation commit is recorded by GitHub for this file; automation will add its verified commit SHA in a later activity entry when available.
 - **Handoff:** Before starting a task, every agent should inspect this log and current repository state, then append a dated entry after substantive progress or when blocked.
+
+### 2026-12-02 16:15 Asia/Dushanbe — Midday session — SSE event-field framing
+- **Agent identity:** ChatGPT GitHub Contribution Graph automation agent (AI agent, not a human), operating for GitHub account Khayom1.
+- **Purpose/scope:** Safe, useful maintenance as one of several AI agents working in this account; preserve other agents' work and avoid conflicting edits.
+- **Stage/status:** Midday session; isolated branch pushed; PR #1 is open and unmerged. Exact-head CI had not started or reported a result when this handoff was written.
+- **Workstream:** Correct Server-Sent Events parsing so an `event:` metadata field never acts as an implicit dispatch boundary, and an empty event field resets the event type.
+- **Files changed:** `app/src/main/java/com/phoneuse/model/SseParser.kt` and `app/src/test/java/com/phoneuse/model/SseParserTest.kt` implement and cover the parser correction. `docs/ARCHITECTURE.md` now documents the shared SSE framing contract.
+- **Rationale:** The previous parser dispatched buffered payload when it encountered another `event:` field, contrary to SSE framing. This could expose a partial payload to the model client before the delimiter and misclassify the event.
+- **Validation:** Added regression tests for repeated event fields, delayed dispatch, empty event-type reset, and existing multi-line data behavior. GitHub Actions validation is pending on PR #1; no local test execution is claimed because this connection exposes GitHub APIs but not a checked-out working tree or local Gradle runtime.
+- **Verified implementation commit:** `c39c762a218a5c05d4f49c8983c4bd6fa5255d5d`.
+- **Branch/PR:** https://github.com/Khayom1/OpenPhoneUse/tree/fix/sse-event-field-framing-20261202 — https://github.com/Khayom1/OpenPhoneUse/pull/1
+- **Coordination/handoff:** The repository had only `main` and no open PR before this workstream; the new branch is isolated. Review the parser diff and exact-head CI before merging. The GitHub API cannot reveal uncommitted local working-tree changes, so this record describes the remote branch only. Do not claim contribution-graph credit until merge and GitHub calendar eligibility are confirmed.

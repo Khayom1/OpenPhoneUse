@@ -241,3 +241,11 @@ routines, and a "remember this" memory capture.
 - `InMemoryChatRepository` and `InMemoryMemoryStore`.
 
 With these, the agent loop, executor, risk gates, routines and parsers run without a device.
+
+## Streaming event framing
+
+`model/SseParser` is shared by `OpenAiResponsesClient` and `ChatCompletionsClient` to decode line-oriented Server-Sent Events.
+
+- Consecutive `data:` fields are joined with a newline; comment lines and unknown fields are ignored.
+- An `event:` field sets the pending event type. A later `event:` field replaces that metadata; it does not dispatch buffered data.
+- A blank line is the event-dispatch boundary. An empty `event:` field resets the event type to the default (`null` in the parser model).
