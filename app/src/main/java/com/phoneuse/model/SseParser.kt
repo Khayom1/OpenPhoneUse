@@ -8,7 +8,7 @@ class SseParser {
     private val data = StringBuilder()
     private var hasData = false
 
-    /** Returns a completed event when [line] finishes one, else null. */
+    /** Returns a completed event when [line] is a blank line, else null. */
     fun feed(line: String): SseEvent? {
         if (line.isEmpty()) return flush()
         if (line.startsWith(":")) return null
@@ -18,10 +18,9 @@ class SseParser {
         if (value.startsWith(" ")) value = value.substring(1)
         return when (field) {
             "event" -> {
-                // A new event line without a preceding blank line closes the pending event.
-                val done = if (event != null || hasData) flush() else null
-                event = value
-                done
+                // An event field changes metadata; only a blank line dispatches the pending event.
+                event = value.ifEmpty { null }
+                null
             }
             "data" -> {
                 if (hasData) data.append('\n')

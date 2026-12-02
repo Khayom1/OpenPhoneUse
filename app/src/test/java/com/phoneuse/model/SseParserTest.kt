@@ -23,13 +23,21 @@ class SseParserTest {
         assertEquals(listOf(SseEvent("a", "d")), feedAll(p, "event: a", ": hi", "data: d", ""))
     }
 
-    @Test fun nextEventLineFlushesPreviousEvent() {
+    @Test fun laterEventFieldReplacesTypeWithoutDispatching() {
         val p = SseParser()
         assertNull(p.feed("event: a"))
-        assertNull(p.feed("data: 1"))
-        assertEquals(SseEvent("a", "1"), p.feed("event: b"))
-        assertNull(p.feed("data: 2"))
-        assertEquals(SseEvent("b", "2"), p.feed(""))
+        assertNull(p.feed("data: one"))
+        assertNull(p.feed("event: b"))
+        assertNull(p.feed("data: two"))
+        assertEquals(SseEvent("b", "one\ntwo"), p.feed(""))
+    }
+
+    @Test fun emptyEventFieldResetsTypeWithoutDispatching() {
+        val p = SseParser()
+        assertNull(p.feed("event: a"))
+        assertNull(p.feed("data: one"))
+        assertNull(p.feed("event:"))
+        assertEquals(SseEvent(null, "one"), p.feed(""))
     }
 
     @Test fun blankLineWithoutDataEmitsNothingAndResetClears() {
