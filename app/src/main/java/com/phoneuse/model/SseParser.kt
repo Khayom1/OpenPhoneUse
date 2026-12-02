@@ -19,7 +19,7 @@ class SseParser {
         return when (field) {
             "event" -> {
                 // An event field changes metadata; only a blank line dispatches the pending event.
-                event = value.ifEmpty { null }
+                event = value.takeIf { it.isNotEmpty() }
                 null
             }
             "data" -> {
